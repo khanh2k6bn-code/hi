@@ -1,0 +1,85 @@
+@{
+    ViewData["Title"] = "Nhân viên kho — Lập phiếu nhập hàng";
+    var nccs = ViewBag.NhaCungCaps as List<NhaCungCap> ?? new();
+    var sps = ViewBag.SanPhams as List<SanPham> ?? new();
+}
+<div class="card border-0 shadow-sm p-4">
+    <div class="alert alert-info py-2 small">
+        Hệ thống tự động kiểm tra điều kiện <strong>HSD &gt; NSX</strong> và hạn sử dụng còn lại <strong>≥ 30 ngày</strong>.
+    </div>
+    <form asp-action="NhapHang" method="post">
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Nhà cung cấp</label>
+                <select name="maNCC" class="form-select" required>
+                    @foreach (var n in nccs)
+                    {
+                        <option value="@n.MaNCC">@n.TenNCC</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <table class="table table-bordered align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th style="width:28%">Sản phẩm</th>
+                    <th style="width:15%">Số lô NSX</th>
+                    <th style="width:14%">Ngày SX</th>
+                    <th style="width:14%">Hạn sử dụng</th>
+                    <th style="width:10%">SL Nhập</th>
+                    <th style="width:13%">Đơn giá</th>
+                    <th style="width:6%"></th>
+                </tr>
+            </thead>
+            <tbody id="khoRows"></tbody>
+        </table>
+
+        <div class="d-flex justify-content-between mt-3">
+            <button type="button" class="btn btn-outline-primary" onclick="addKhoRow()">+ Thêm dòng</button>
+            <div>
+                <a asp-action="Index" class="btn btn-secondary me-2">Quay lại</a>
+                <button type="submit" class="btn btn-success fw-bold">Lưu phiếu nhập</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+<script>
+    const spOpts = `@Html.Raw(string.Join("", sps.Select(s => $"<option value='{s.MaSP}'>{s.MaSP} - {s.TenSP}</option>")))`;
+    let idx = 0;
+
+    function addKhoRow() {
+        const today = new Date().toISOString().split('T')[0];
+        const next6m = new Date(Date.now() + 180 * 86400000).toISOString().split('T')[0];
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td><select name="items[${idx}].MaSP" class="form-select form-select-sm">${spOpts}</select></td>
+            <td><input name="items[${idx}].SoLoNSX" class="form-control form-control-sm" placeholder="VD: VNM-K26" required /></td>
+            <td><input type="date" name="items[${idx}].NgaySanXuat" class="form-control form-control-sm" value="${today}" required /></td>
+            <td><input type="date" name="items[${idx}].HanSuDung" class="form-control form-control-sm" value="${next6m}" required /></td>
+            <td><input type="number" name="items[${idx}].SoLuongNhap" class="form-control form-control-sm" min="1" value="30" required /></td>
+            <td><input type="number" name="items[${idx}].DonGiaNhap" class="form-control form-control-sm" min="1000" value="250000" required /></td>
+            <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger" onclick="delKhoRow(this)">X</button></td>
+        `;
+        document.getElementById('khoRows').appendChild(tr);
+        idx++;
+    }
+
+    function delKhoRow(btn) {
+        const tbody = document.getElementById('khoRows');
+        if (tbody.rows.length > 1) {
+            btn.closest('tr').remove();
+            document.querySelectorAll('#khoRows tr').forEach((tr, i) => {
+                tr.querySelectorAll('select, input').forEach(el => {
+                    el.name = el.name.replace(/items\[\d+\]/, `items[${i}]`);
+                });
+            });
+            idx = tbody.rows.length;
+        }
+    }
+
+    addKhoRow();
+</script>
+}

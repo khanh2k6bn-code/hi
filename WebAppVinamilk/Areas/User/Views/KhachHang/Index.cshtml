@@ -1,0 +1,59 @@
+@model List<KhachHang>
+@{
+    ViewData["Title"] = "Quản lý khách hàng & Tích điểm thành viên";
+}
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3">
+            <h6 class="fw-bold text-primary mb-3">Đăng ký thành viên mới</h6>
+            <form asp-action="Create" method="post">
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Họ tên khách hàng</label>
+                    <input name="HoTen" class="form-control" required />
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Số điện thoại (duy nhất)</label>
+                    <input name="DienThoai" class="form-control" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Địa chỉ</label>
+                    <input name="DiaChi" class="form-control" />
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Đăng ký thành viên</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <form method="get" class="input-group mb-3">
+            <input type="text" name="keyword" value="@ViewBag.Keyword" class="form-control" placeholder="Tìm theo SĐT hoặc tên khách hàng..." />
+            <button class="btn btn-primary" type="submit">Tìm</button>
+        </form>
+        <div class="card border-0 shadow-sm">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Mã KH</th>
+                        <th>Họ tên</th>
+                        <th>Số điện thoại</th>
+                        <th>Địa chỉ</th>
+                        <th class="text-center">Số đơn</th>
+                        <th class="text-center">Điểm tích lũy</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var kh in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold">@kh.MaKH</td>
+                            <td>@kh.HoTen</td>
+                            <td>@kh.DienThoai</td>
+                            <td class="small text-muted">@kh.DiaChi</td>
+                            <td class="text-center">@kh.HoaDons.Count</td>
+                            <td class="text-center"><span class="badge bg-success fs-6">@kh.DiemTichLuy</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

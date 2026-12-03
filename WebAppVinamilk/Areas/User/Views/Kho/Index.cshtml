@@ -1,0 +1,45 @@
+@model List<LoHang>
+@{
+    ViewData["Title"] = "Quản lý kho hàng & Theo dõi hạn sử dụng";
+    var canhBao = ViewBag.CanhBaoCanHan as List<LoCanHanDto> ?? new();
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="alert alert-warning py-2 px-3 mb-0 small">
+        Hiện có <strong>@canhBao.Count lô hàng</strong> sắp hết hạn sử dụng trong vòng 30 ngày tới.
+    </div>
+    <a asp-action="NhapHang" class="btn btn-success fw-semibold">+ Lập phiếu nhập hàng mới</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã Lô</th>
+                    <th>Sản phẩm</th>
+                    <th>Số lô NSX</th>
+                    <th>Ngày SX</th>
+                    <th>Hạn sử dụng</th>
+                    <th class="text-center">Còn lại</th>
+                    <th class="text-center">Số lượng tồn</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var l in Model)
+                {
+                    int days = (l.HanSuDung.Date - DateTime.Today).Days;
+                    string cls = l.SoLuongTon > 0 ? (days <= 10 ? "table-danger" : (days <= 30 ? "table-warning" : "")) : "text-muted";
+                    <tr class="@cls">
+                        <td class="fw-bold">@l.MaLo</td>
+                        <td>@l.SanPham?.TenSP</td>
+                        <td>@l.SoLoNSX</td>
+                        <td>@l.NgaySanXuat.ToString("dd/MM/yyyy")</td>
+                        <td class="fw-bold">@l.HanSuDung.ToString("dd/MM/yyyy")</td>
+                        <td class="text-center fw-semibold">@days ngày</td>
+                        <td class="text-center fw-bold">@l.SoLuongTon</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

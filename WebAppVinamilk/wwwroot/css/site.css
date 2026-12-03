@@ -1,0 +1,67 @@
+:root {
+    --vnm-blue: #003399;
+    --vnm-blue-light: #0052cc;
+    --vnm-bg: #f4f6f9;
+}
+
+body {
+    background-color: var(--vnm-bg);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.sidebar {
+    width: 250px;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #002b80 0%, #003399 100%);
+    color: #fff;
+    flex-shrink: 0;
+}
+
+.sidebar .brand {
+    padding: 20px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+    text-align: center;
+}
+
+.sidebar a {
+    color: #dbe7ff;
+    text-decoration: none;
+    display: block;
+    padding: 11px 20px;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+}
+
+.sidebar a:hover, .sidebar a.active {
+    background: rgba(255,255,255,0.16);
+    color: #fff;
+    font-weight: 600;
+    border-left: 4px solid #ffd43b;
+}
+
+.kpi-card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+}
+
+.product-card {
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    border-radius: 10px;
+}
+
+.product-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,51,153,0.15);
+    border-color: var(--vnm-blue-light);
+}
+
+@media print {
+    .no-print, .sidebar, .top-header {
+        display: none !important;
+    }
+    body {
+        background: #fff !important;
+    }
+}

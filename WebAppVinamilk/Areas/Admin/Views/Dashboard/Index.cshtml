@@ -1,0 +1,80 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Trang chủ tổng quan";
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card kpi-card p-3 border-start border-primary border-4">
+            <div class="text-muted small">Doanh thu hôm nay</div>
+            <h4 class="fw-bold text-primary mt-1 mb-0">@Model.DoanhThuHomNay.ToString("N0") đ</h4>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card kpi-card p-3 border-start border-success border-4">
+            <div class="text-muted small">Số hóa đơn hôm nay</div>
+            <h4 class="fw-bold text-success mt-1 mb-0">@Model.SoHoaDonHomNay</h4>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card kpi-card p-3 border-start border-info border-4">
+            <div class="text-muted small">Sản phẩm đang kinh doanh</div>
+            <h4 class="fw-bold text-info mt-1 mb-0">@Model.TongSanPhamDangBan mã</h4>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card kpi-card p-3 border-start border-danger border-4">
+            <div class="text-muted small">Lô hàng cận hạn (≤ 30 ngày)</div>
+            <h4 class="fw-bold text-danger mt-1 mb-0">@Model.SoLoCanHan lô</h4>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a asp-area="User" asp-controller="BanHang" asp-action="Index" class="btn btn-primary">+ Lập hóa đơn bán hàng</a>
+    <a asp-area="Admin" asp-controller="NhapKho" asp-action="Create" class="btn btn-success">+ Lập phiếu nhập kho</a>
+    <a asp-area="Admin" asp-controller="SanPham" asp-action="Create" class="btn btn-outline-primary">+ Thêm sản phẩm mới</a>
+    <a asp-area="Admin" asp-controller="Report" asp-action="Index" class="btn btn-outline-danger">Xem cảnh báo cận date</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white fw-bold">Hóa đơn bán hàng mới nhất</div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã HĐ</th>
+                    <th>Thời gian lập</th>
+                    <th>Nhân viên</th>
+                    <th>Khách hàng</th>
+                    <th class="text-end">Giảm giá</th>
+                    <th class="text-end">Tổng thanh toán</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.HoaDonMoiNhat.Any())
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">Chưa có hóa đơn nào được lập.</td></tr>
+                }
+                else
+                {
+                    foreach (var hd in Model.HoaDonMoiNhat)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@hd.MaHD</td>
+                            <td>@hd.NgayLap.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@hd.NhanVien?.HoTen</td>
+                            <td>@(hd.KhachHang?.HoTen ?? "Khách lẻ")</td>
+                            <td class="text-end">@hd.GiamGia.ToString("N0") đ</td>
+                            <td class="text-end fw-bold text-primary">@hd.TongTien.ToString("N0") đ</td>
+                            <td class="text-end">
+                                <a asp-area="User" asp-controller="BanHang" asp-action="InHoaDon" asp-route-id="@hd.MaHD" class="btn btn-sm btn-outline-secondary">In HĐ</a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

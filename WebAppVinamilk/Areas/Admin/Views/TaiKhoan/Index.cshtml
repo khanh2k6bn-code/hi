@@ -1,0 +1,87 @@
+@model List<TaiKhoan>
+@{
+    ViewData["Title"] = "Quản lý tài khoản & Phân quyền";
+    var nvChuaCoTK = ViewBag.NhanVienChuaCoTK as List<NhanVien> ?? new();
+}
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3">
+            <h6 class="fw-bold text-primary mb-3">Cấp tài khoản mới (SHA-256)</h6>
+            @if (!nvChuaCoTK.Any())
+            {
+                <div class="alert alert-secondary small mb-0">Tất cả nhân viên đang làm việc đều đã có tài khoản.</div>
+            }
+            else
+            {
+                <form asp-action="Create" method="post">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Nhân viên</label>
+                        <select name="MaNV" class="form-select" required>
+                            @foreach (var nv in nvChuaCoTK)
+                            {
+                                <option value="@nv.MaNV">@nv.MaNV - @nv.HoTen</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Tên đăng nhập</label>
+                        <input name="TenDangNhap" class="form-control" required />
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Mật khẩu ban đầu</label>
+                        <input name="MatKhau" type="text" class="form-control" value="123456" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Vai trò phân quyền</label>
+                        <select name="Quyen" class="form-select">
+                            <option value="BanHang">Nhân viên bán hàng (BanHang)</option>
+                            <option value="Kho">Nhân viên kho (Kho)</option>
+                            <option value="Admin">Quản lý cửa hàng (Admin)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Cấp tài khoản</button>
+                </form>
+            }
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Tên đăng nhập</th>
+                        <th>Nhân viên</th>
+                        <th>Quyền hạn</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var tk in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold">@tk.TenDangNhap</td>
+                            <td>@tk.NhanVien?.HoTen (@tk.MaNV)</td>
+                            <td><span class="badge bg-primary">@tk.Quyen</span></td>
+                            <td>
+                                <span class="badge @(tk.TrangThai ? "bg-success" : "bg-danger")">
+                                    @(tk.TrangThai ? "Hoạt động" : "Đã khóa")
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <form asp-action="ResetPassword" asp-route-tenDangNhap="@tk.TenDangNhap" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">Reset MK</button>
+                                </form>
+                                <form asp-action="ToggleLock" asp-route-tenDangNhap="@tk.TenDangNhap" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm @(tk.TrangThai ? "btn-outline-danger" : "btn-outline-success")">
+                                        @(tk.TrangThai ? "Khóa" : "Mở")
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

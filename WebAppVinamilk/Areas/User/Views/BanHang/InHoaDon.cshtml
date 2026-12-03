@@ -1,0 +1,66 @@
+@model HoaDon
+@{
+    ViewData["Title"] = $"Hóa đơn thanh toán {Model.MaHD}";
+}
+<div class="card border-0 shadow-sm p-4 mx-auto" style="max-width: 680px;">
+    <div class="text-center border-bottom pb-3 mb-3">
+        <h4 class="fw-bold text-primary mb-0">CỬA HÀNG GIẤC MƠ SỮA VIỆT — VINAMILK</h4>
+        <div class="small text-muted">HÓA ĐƠN BÁN LẺ (XUẤT KHO THEO LÔ FEFO)</div>
+    </div>
+
+    <div class="row small mb-3">
+        <div class="col-6">
+            <div>Mã hóa đơn: <strong>@Model.MaHD</strong></div>
+            <div>Ngày lập: @Model.NgayLap.ToString("dd/MM/yyyy HH:mm:ss")</div>
+        </div>
+        <div class="col-6 text-end">
+            <div>Thu ngân: <strong>@Model.NhanVien?.HoTen</strong></div>
+            <div>Khách hàng: <strong>@(Model.KhachHang != null ? $"{Model.KhachHang.HoTen} ({Model.KhachHang.DienThoai})" : "Khách lẻ")</strong></div>
+        </div>
+    </div>
+
+    <table class="table table-bordered table-sm align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Sản phẩm</th>
+                <th>Lô xuất (HSD)</th>
+                <th class="text-center">SL</th>
+                <th class="text-end">Đơn giá</th>
+                <th class="text-end">Thành tiền</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var ct in Model.ChiTietHoaDons)
+            {
+                <tr>
+                    <td>@ct.LoHang?.SanPham?.TenSP</td>
+                    <td class="small">@ct.LoHang?.SoLoNSX (@ct.LoHang?.HanSuDung.ToString("dd/MM/yy"))</td>
+                    <td class="text-center">@ct.SoLuong</td>
+                    <td class="text-end">@ct.DonGiaBan.ToString("N0") đ</td>
+                    <td class="text-end fw-semibold">@ct.ThanhTien.ToString("N0") đ</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="text-end">
+        <div>Giảm giá / Đổi điểm: <strong>-@Model.GiamGia.ToString("N0") đ</strong></div>
+        <div class="fs-5 fw-bold text-primary mt-1">TỔNG THANH TOÁN: @Model.TongTien.ToString("N0") đ</div>
+        @if (Model.KhachHang != null)
+        {
+            <div class="small text-success mt-1">
+                Điểm tích lũy hiện tại của khách hàng: <strong>@Model.KhachHang.DiemTichLuy điểm</strong>
+            </div>
+        }
+    </div>
+
+    <div class="text-center small text-muted mt-4 pt-2 border-top">
+        Cảm ơn Quý khách đã mua sắm tại Vinamilk — Giấc Mơ Sữa Việt!
+    </div>
+
+    <div class="mt-4 d-flex justify-content-center gap-2 no-print">
+        <button onclick="window.print()" class="btn btn-primary fw-semibold">In hóa đơn</button>
+        <a asp-action="Index" class="btn btn-success">Tạo đơn mới</a>
+        <a asp-action="LichSuHoaDon" class="btn btn-outline-secondary">Lịch sử hóa đơn</a>
+    </div>
+</div>

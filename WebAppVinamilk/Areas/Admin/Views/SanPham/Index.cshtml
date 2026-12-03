@@ -1,0 +1,80 @@
+@model List<SanPham>
+@{
+    ViewData["Title"] = "Quản lý sản phẩm sữa Vinamilk";
+}
+
+<div class="card border-0 shadow-sm p-3 mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small">Tìm kiếm (Mã / Tên sản phẩm)</label>
+            <input type="text" name="keyword" value="@ViewBag.Keyword" class="form-control" placeholder="Nhập từ khóa..." />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small">Nhóm sữa</label>
+            <select name="maLoai" asp-items="ViewBag.LoaiSanPhams" class="form-select">
+                <option value="">-- Tất cả nhóm sữa --</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Lọc dữ liệu</button>
+        </div>
+        <div class="col-md-3 text-end">
+            <a asp-action="Create" class="btn btn-success">+ Thêm sản phẩm mới</a>
+        </div>
+    </form>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã SP</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Nhóm sữa</th>
+                    <th>Dung tích/KL</th>
+                    <th>ĐVT</th>
+                    <th class="text-end">Giá bán</th>
+                    <th class="text-center">Tồn còn hạn</th>
+                    <th class="text-center">Trạng thái</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var sp in Model)
+                {
+                    int tongTon = sp.LoHangs.Where(l => l.SoLuongTon > 0 && l.HanSuDung > DateTime.Today).Sum(l => l.SoLuongTon);
+                    <tr>
+                        <td class="fw-bold">@sp.MaSP</td>
+                        <td>@sp.TenSP</td>
+                        <td>@sp.LoaiSanPham?.TenLoai</td>
+                        <td>@sp.DungTich_KL</td>
+                        <td>@sp.DonViTinh</td>
+                        <td class="text-end fw-semibold text-primary">@sp.GiaBan.ToString("N0") đ</td>
+                        <td class="text-center">
+                            <span class="badge @(tongTon > 10 ? "bg-success" : (tongTon > 0 ? "bg-warning text-dark" : "bg-danger"))">@tongTon</span>
+                        </td>
+                        <td class="text-center">
+                            @if (sp.TrangThai)
+                            {
+                                <span class="badge bg-success-subtle text-success">Đang bán</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Ngừng bán</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@sp.MaSP" class="btn btn-sm btn-outline-primary">Sửa</a>
+                            <form asp-action="ToggleStatus" asp-route-id="@sp.MaSP" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm @(sp.TrangThai ? "btn-outline-danger" : "btn-outline-success")">
+                                    @(sp.TrangThai ? "Ngừng" : "Mở lại")
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

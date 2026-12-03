@@ -1,0 +1,83 @@
+@model List<PhieuNhap>
+@{
+    ViewData["Title"] = "Quản lý nhập kho & Lô hạn sử dụng";
+    var loHangs = ViewBag.LoHangs as List<LoHang> ?? new();
+}
+<div class="mb-3 text-end">
+    <a asp-action="Create" class="btn btn-success fw-semibold">+ Lập phiếu nhập kho mới</a>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white fw-bold">Lịch sử phiếu nhập kho</div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã phiếu nhập</th>
+                    <th>Ngày nhập</th>
+                    <th>Nhà cung cấp</th>
+                    <th>Nhân viên lập</th>
+                    <th class="text-end">Tổng tiền nhập</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-3">Chưa có phiếu nhập nào.</td></tr>
+                }
+                else
+                {
+                    foreach (var p in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold">@p.MaPN</td>
+                            <td>@p.NgayNhap.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@p.NhaCungCap?.TenNCC</td>
+                            <td>@p.NhanVien?.HoTen</td>
+                            <td class="text-end fw-bold text-primary">@p.TongTienNhap.ToString("N0") đ</td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@p.MaPN" class="btn btn-sm btn-outline-primary">Chi tiết</a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white fw-bold">Danh sách tồn kho chi tiết theo Lô & Hạn sử dụng (Sắp xếp FEFO)</div>
+    <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã Lô</th>
+                    <th>Sản phẩm</th>
+                    <th>Số lô NSX</th>
+                    <th>NSX</th>
+                    <th>Hạn sử dụng</th>
+                    <th class="text-center">Còn lại (ngày)</th>
+                    <th class="text-center">Tồn kho</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var l in loHangs)
+                {
+                    int days = (l.HanSuDung.Date - DateTime.Today).Days;
+                    string rowClass = l.SoLuongTon > 0 ? (days <= 10 ? "table-danger" : (days <= 30 ? "table-warning" : "")) : "text-muted";
+                    <tr class="@rowClass">
+                        <td class="fw-semibold">@l.MaLo</td>
+                        <td>@l.SanPham?.TenSP</td>
+                        <td>@l.SoLoNSX</td>
+                        <td>@l.NgaySanXuat.ToString("dd/MM/yyyy")</td>
+                        <td class="fw-semibold">@l.HanSuDung.ToString("dd/MM/yyyy")</td>
+                        <td class="text-center">@days ngày</td>
+                        <td class="text-center fw-bold">@l.SoLuongTon</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

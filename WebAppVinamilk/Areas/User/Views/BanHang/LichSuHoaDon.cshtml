@@ -1,0 +1,37 @@
+@model List<HoaDon>
+@{
+    ViewData["Title"] = "Lịch sử hóa đơn bán hàng";
+}
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã HĐ</th>
+                    <th>Ngày lập</th>
+                    <th>Nhân viên</th>
+                    <th>Khách hàng</th>
+                    <th class="text-end">Giảm giá</th>
+                    <th class="text-end">Tổng tiền</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var hd in Model)
+                {
+                    <tr>
+                        <td class="fw-bold">@hd.MaHD</td>
+                        <td>@hd.NgayLap.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@hd.NhanVien?.HoTen</td>
+                        <td>@(hd.KhachHang?.HoTen ?? "Khách lẻ")</td>
+                        <td class="text-end">@hd.GiamGia.ToString("N0") đ</td>
+                        <td class="text-end fw-bold text-primary">@hd.TongTien.ToString("N0") đ</td>
+                        <td class="text-end">
+                            <a asp-action="InHoaDon" asp-route-id="@hd.MaHD" class="btn btn-sm btn-outline-primary">Xem / In</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

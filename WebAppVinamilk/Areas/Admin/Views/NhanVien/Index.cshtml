@@ -1,0 +1,79 @@
+@model List<NhanVien>
+@{
+    ViewData["Title"] = "Quản lý nhân viên cửa hàng";
+}
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3">
+            <h6 class="fw-bold text-primary mb-3">Thêm hồ sơ nhân viên</h6>
+            <form asp-action="Create" method="post">
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Mã nhân viên</label>
+                    <input name="MaNV" class="form-control" placeholder="VD: NV004" required />
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Họ và tên</label>
+                    <input name="HoTen" class="form-control" required />
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Chức vụ</label>
+                    <select name="ChucVu" class="form-select">
+                        <option value="Nhân viên bán hàng">Nhân viên bán hàng</option>
+                        <option value="Nhân viên kho">Nhân viên kho</option>
+                        <option value="Quản lý cửa hàng">Quản lý cửa hàng</option>
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Số điện thoại</label>
+                    <input name="DienThoai" class="form-control" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Email</label>
+                    <input name="Email" type="email" class="form-control" />
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Lưu nhân viên</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Mã NV</th>
+                        <th>Họ tên</th>
+                        <th>Chức vụ</th>
+                        <th>SĐT</th>
+                        <th>Tài khoản</th>
+                        <th>Trạng thái</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var nv in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold">@nv.MaNV</td>
+                            <td>@nv.HoTen</td>
+                            <td>@nv.ChucVu</td>
+                            <td>@nv.DienThoai</td>
+                            <td>@(nv.TaiKhoan != null ? nv.TaiKhoan.TenDangNhap : "Chưa cấp")</td>
+                            <td>
+                                <span class="badge @(nv.TrangThai ? "bg-success" : "bg-secondary")">
+                                    @(nv.TrangThai ? "Đang làm" : "Nghỉ việc")
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <form asp-action="ToggleStatus" asp-route-id="@nv.MaNV" method="post">
+                                    <button type="submit" class="btn btn-sm @(nv.TrangThai ? "btn-outline-danger" : "btn-outline-success")">
+                                        @(nv.TrangThai ? "Khóa" : "Mở lại")
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
